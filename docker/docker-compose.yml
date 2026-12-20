@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: opslens-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: opslens
+      POSTGRES_USER: opslens
+      POSTGRES_PASSWORD: opslens
+    ports:
+      - "5432:5432"
+    volumes:
+      - opslens_pgdata:/var/lib/postgresql/data
+
+volumes:
+  opslens_pgdata:
