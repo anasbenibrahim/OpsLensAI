@@ -1,6 +1,8 @@
 package com.opslens.api.application.entity;
 
 import com.opslens.api.auth.entity.User;
+import com.opslens.api.monitoring.entity.HealthStatus;
+
 import jakarta.persistence.*;
 
 import java.time.Instant;
@@ -46,6 +48,16 @@ public class MonitoredApplication {
         this.updatedAt = Instant.now();
     }
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "last_status", length = 20, nullable = false)
+    private HealthStatus lastStatus = HealthStatus.UNKNOWN;
+
+    @Column(name = "last_check_at")
+    private Instant lastCheckAt;
+
+    @Column(name = "consecutive_failures", nullable = false)
+    private int consecutiveFailures = 0;
+
     // Getters / Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -63,4 +75,10 @@ public class MonitoredApplication {
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+    public HealthStatus getLastStatus() { return lastStatus; }
+    public void setLastStatus(HealthStatus lastStatus) { this.lastStatus = lastStatus; }
+    public Instant getLastCheckAt() { return lastCheckAt; }
+    public void setLastCheckAt(Instant lastCheckAt) { this.lastCheckAt = lastCheckAt; }
+    public int getConsecutiveFailures() { return consecutiveFailures; }
+    public void setConsecutiveFailures(int consecutiveFailures) { this.consecutiveFailures = consecutiveFailures; }
 }
