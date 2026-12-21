@@ -73,4 +73,10 @@ public class GlobalExceptionHandler {
         return new ApiError("VALIDATION_ERROR",
             "Invalid value for parameter '" + ex.getName() + "'", Instant.now());
     }
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiError handleIllegalState(IllegalStateException ex) {
+        return new ApiError("INVALID_STATE", ex.getMessage(), Instant.now());
+    }
 }

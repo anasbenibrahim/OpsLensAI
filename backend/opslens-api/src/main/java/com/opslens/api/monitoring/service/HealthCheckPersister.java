@@ -9,6 +9,9 @@ import com.opslens.api.monitoring.entity.HealthStatus;
 import com.opslens.api.monitoring.repository.HealthCheckResultRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.opslens.api.incident.service.IncidentDetector;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
 
@@ -17,11 +20,15 @@ public class HealthCheckPersister {
 
     private final MonitoredApplicationRepository applicationRepository;
     private final HealthCheckResultRepository resultRepository;
+    private final IncidentDetector incidentDetector;
+    private static final Logger log = LoggerFactory.getLogger(HealthCheckPersister.class);
 
     public HealthCheckPersister(MonitoredApplicationRepository applicationRepository,
-                                HealthCheckResultRepository resultRepository) {
+                                HealthCheckResultRepository resultRepository,
+                                IncidentDetector incidentDetector) {   // ← new
         this.applicationRepository = applicationRepository;
         this.resultRepository = resultRepository;
+        this.incidentDetector = incidentDetector;
     }
 
     @Transactional
@@ -48,8 +55,16 @@ public class HealthCheckPersister {
         result.setResponseTimeMs(outcome.responseTimeMs());
         result.setErrorMessage(truncate(outcome.errorMessage()));
         result.setCheckedAt(now);
+        resultRepository.save(result);
 
-        return resultRepository.save(result);
+        // Incident detection — wrapped so a detection failure doesn't lose the check
+        try {
+            incidentDetector.evaluate(app, outcome);
+        } catch (Exception e) {
+            log.warn("Incident detection failed for appId={}: {}", app.getId(), e.getMessage());
+        }
+
+        return result;
     }
 
     private String truncate(String msg) {
